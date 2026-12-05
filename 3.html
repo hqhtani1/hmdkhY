@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الغذاء الصحي | التقنية الرقمية 3</title>
+    <!-- تحميل مكتبة Tailwind CSS للتصميم العصري المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Tajawal و Inter لدعم اللغة العربية بوضوح وأناقة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* تنسيقات إضافية لضمان تجربة تطبيق هاتف ذكي سلسة */
+        body {
+            font-family: 'Tajawal', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 50%, #f0fdf4 100%);
+            min-height: 100vh;
+        }
+
+        /* إخفاء شريط التمرير مع الحفاظ على قابلية التمرير داخل إطار الهاتف */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* حركة انتقال ناعمة بين الشاشات */
+        .screen-enter {
+            animation: slideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* حركة ظهور القائمة المنبثقة (ListPicker) */
+        .modal-enter {
+            animation: fadeUp 0.25s ease-out forwards;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-2 sm:p-6 text-slate-800 selection:bg-emerald-500 selection:text-white">
+
+    <!-- شريط علوي تعريفي بسيط للمتصفح (يختفي في الشاشات الصغيرة جداً للتركيز على التطبيق) -->
+    <header class="hidden sm:flex items-center justify-between w-full max-w-md mb-4 px-2">
+        <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold shadow-sm">🥗</span>
+            <div>
+                <h1 class="text-sm font-bold text-slate-800">مشروع التقنية الرقمية 3</h1>
+                <p class="text-xs text-slate-500">الوحدة الثالثة: تطبيقات الهواتف الذكية</p>
+            </div>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-white/80 text-emerald-700 border border-emerald-200 shadow-sm">
+            جاهز للنشر على GitHub Pages
+        </span>
+    </header>
+
+    <!-- إطار الهاتف الذكي (يحاكي شاشة عرض MIT App Inventor) -->
+    <main class="relative w-full max-w-[410px] h-[88vh] sm:h-[740px] bg-white rounded-[2.5rem] shadow-2xl border-[8px] border-slate-900 overflow-hidden flex flex-col">
+        
+        <!-- شريط الحالة العلوي للهاتف (Status Bar) -->
+        <div class="bg-emerald-700 text-white px-6 pt-3 pb-2 flex items-center justify-between text-xs font-medium select-none z-20">
+            <span id="clock-display" dir="ltr">09:41</span>
+            <div class="w-20 h-4 bg-slate-900 rounded-full mx-auto"></div>
+            <div class="flex items-center gap-1.5" dir="ltr">
+                <span>5G</span>
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            </div>
+        </div>
+
+        <!-- شريط عنوان الشاشة (Screen Title Bar - كما في App Inventor) -->
+        <div class="bg-emerald-600 text-white px-4 py-3.5 shadow-md flex items-center justify-between z-20">
+            <div class="flex items-center gap-2">
+                <!-- زر الرجوع (يظهر في الشاشات الفرعية فقط) -->
+                <button id="back-btn" onclick="goHome()" class="hidden p-1.5 rounded-xl bg-emerald-700/70 hover:bg-emerald-800 active:scale-95 transition" aria-label="رجوع">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+                <h2 id="screen-title" class="text-lg font-extrabold tracking-wide">الصفحة الرئيسة</h2>
+            </div>
+            <span id="screen-badge" class="text-[11px] bg-emerald-800/60 px-2.5 py-0.5 rounded-lg font-mono text-emerald-100">Screen1</span>
+        </div>
+
+        <!-- حاوية الشاشات الديناميكية -->
+        <div class="relative flex-1 overflow-y-auto no-scrollbar bg-slate-50 flex flex-col">
+
+            <!-- ========================================================= -->
+            <!-- 1. الشاشة الرئيسة (Screen1 - Home)                        -->
+            <!-- ========================================================= -->
+            <section id="screen-home" class="screen-enter flex-1 flex flex-col justify-between p-6 relative overflow-hidden">
+                <!-- صورة خلفية جمالية ناعمة (BackgroundImage) -->
+                <div class="absolute inset-0 z-0">
+                    <img 
+                        src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80" 
+                        onerror="this.src='https://placehold.co/600x900/059669/ffffff?text=Healthy+Food'"
+                        alt="خلفية الغذاء الصحي" 
+                        class="w-full h-full object-cover opacity-20"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-b from-emerald-50/80 via-white/75 to-emerald-100/90"></div>
+                </div>
+
+                <!-- المحتوى العلوي للشاشة الرئيسة -->
+                <div class="relative z-10 text-center mt-4">
+                    <div class="w-24 h-24 mx-auto mb-4 rounded-3xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-1 shadow-xl">
+                        <div class="w-full h-full bg-white rounded-[1.3rem] flex items-center justify-center text-5xl">
+                            🥗
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-emerald-950 mb-1">الغذاء الصحي</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed max-w-xs mx-auto">
+                        دليلك اليومي للتعرف على التصنيفات الغذائية وفوائدها وأهم النصائح لحياة صحية متوازنة.
+                    </p>
+                </div>
+
+                <!-- منطقة الأزرار الرئيسة في وسط الشاشة (Center Alignment كما في الدرس الثاني والثالث) -->
+                <div class="relative z-10 flex flex-col gap-4 my-auto py-4">
+                    <!-- زر أمر: نصائح صحية (Button: Tips) -->
+                    <button 
+                        onclick="openScreen('screen-tips', 'النصائح', 'Screen2')"
+                        class="group w-full py-4 px-6 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-2xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-between cursor-pointer"
+                    >
+                        <div class="flex items-center gap-3.5">
+                            <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-2xl group-hover:scale-110 transition">💡</span>
+                            <div class="text-right">
+                                <span class="block text-lg font-bold">نصائح صحية</span>
+                                <span class="block text-xs text-emerald-100">إرشادات لنظام حياة صحي</span>
+                            </div>
+                        </div>
+                        <svg class="w-5 h-5 text-emerald-200 group-hover:-translate-x-1 transition" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- زر منتقي القائمة: أطعمة صحية (ListPicker: Foods) -->
+                    <button 
+                        onclick="openMainFoodsList()"
+                        class="group w-full py-4 px-6 bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white rounded-2xl shadow-lg shadow-amber-500/25 transition-all flex items-center justify-between cursor-pointer"
+                    >
+                        <div class="flex items-center gap-3.5">
+                            <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-2xl group-hover:scale-110 transition">🍎</span>
+                            <div class="text-right">
+                                <span class="block text-lg font-bold">أطعمة صحية</span>
+                                <span class="block text-xs text-amber-50">اختر من قائمة التصنيفات الغذائية</span>
+                            </div>
+                        </div>
+                        <svg class="w-5 h-5 text-amber-100 group-hover:-translate-x-1 transition" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- تذييل الشاشة الرئيسة -->
+                <div class="relative z-10 text-center">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/80 backdrop-blur-sm border border-emerald-100 text-xs text-slate-600 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>مصمم وفق منهج التقنية الرقمية 3</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 2. شاشة النصائح الصحية (Screen2 - Tips)                   -->
+            <!-- ========================================================= -->
+            <section id="screen-tips" class="hidden screen-enter flex-1 flex flex-col p-5 bg-gradient-to-b from-emerald-50 to-white">
+                <!-- حاوية الترتيب العمودي (VerticalArrangement) -->
+                <div class="flex items-center gap-3 mb-4 bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-100">
+                    <span class="text-3xl">🌟</span>
+                    <div>
+                        <h3 class="font-bold text-emerald-900 text-base">نصائح لحياة صحية أفضل</h3>
+                        <p class="text-xs text-slate-500">التزم بهذه العادات اليومية لتعزيز صحتك</p>
+                    </div>
+                </div>
+
+                <!-- قائمة أدوات التسمية (Labels) المرتبة عمودياً -->
+                <div id="tips-container" class="flex flex-col gap-3 flex-1">
+                    <!-- يتم تعبئتها ديناميكياً عبر JavaScript -->
+                </div>
+
+                <button 
+                    onclick="goHome()" 
+                    class="mt-5 w-full py-3.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-2xl shadow transition active:scale-95 cursor-pointer"
+                >
+                    العودة إلى الصفحة الرئيسة
+                </button>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 3. شاشة تفاصيل الصنف الغذائي (مثل: Fish_Meat وغيرها)     -->
+            <!-- ========================================================= -->
+            <section id="screen-detail" class="hidden screen-enter flex-1 flex flex-col p-5 bg-white">
+                <!-- مكون الصورة (Image - Height: 30%, Width: 50% محسن للعرض) -->
+                <div class="w-full h-48 rounded-2xl overflow-hidden shadow-md mb-4 border border-slate-100 relative bg-slate-100">
+                    <img 
+                        id="detail-image" 
+                        src="" 
+                        alt="صورة الصنف الغذائي" 
+                        class="w-full h-full object-cover"
+                    >
+                    <span id="detail-category-tag" class="absolute top-3 right-3 bg-emerald-600/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full shadow">
+                        تصنيف غذائي
+                    </span>
+                </div>
+
+                <!-- عنوان الصنف -->
+                <div class="flex items-center gap-2.5 mb-3">
+                    <span id="detail-emoji" class="text-3xl">🥩</span>
+                    <h3 id="detail-title" class="text-xl font-extrabold text-slate-900">اللحوم والأسماك</h3>
+                </div>
+
+                <!-- أداة التسمية (Label) لعرض الوصف والفوائد -->
+                <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 mb-4">
+                    <p id="detail-description" class="text-sm text-slate-700 leading-relaxed font-medium">
+                        وصف الصنف الغذائي...
+                    </p>
+                </div>
+
+                <h4 class="text-sm font-bold text-emerald-800 mb-2.5 flex items-center gap-1.5">
+                    <span>✅</span>
+                    <span>أبرز الفوائد الصحية:</span>
+                </h4>
+                <ul id="detail-benefits" class="space-y-2 text-sm text-slate-700 flex-1">
+                    <!-- الفوائد تضاف هنا -->
+                </ul>
+
+                <!-- أزرار التحكم السفلية -->
+                <div class="mt-5 grid grid-cols-2 gap-3">
+                    <button 
+                        onclick="openMainFoodsList()" 
+                        class="py-3 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-sm transition active:scale-95 text-sm cursor-pointer"
+                    >
+                        قائمة الأطعمة
+                    </button>
+                    <button 
+                        onclick="goHome()" 
+                        class="py-3 px-4 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow-sm transition active:scale-95 text-sm cursor-pointer"
+                    >
+                        الرئيسة
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 4. نافذة منتقي القائمة (ListPicker Modal & Sub-list)      -->
+            <!-- ========================================================= -->
+            <div id="listpicker-modal" class="hidden absolute inset-0 z-30 bg-slate-900/60 backdrop-blur-xs flex flex-col justify-end">
+                <div class="modal-enter bg-white rounded-t-3xl p-5 shadow-2xl max-h-[82%] flex flex-col">
+                    <!-- مقبض علوي -->
+                    <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3"></div>
+                    
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div>
+                            <h4 id="listpicker-title" class="text-lg font-extrabold text-slate-900">اختر صنف الطعام</h4>
+                            <p id="listpicker-subtitle" class="text-xs text-slate-500">قائمة الأطعمة الصحية الرئيسة</p>
+                        </div>
+                        <button onclick="closeListPicker()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold cursor-pointer">
+                            ✕
+                        </button>
+                    </div>
+
+                    <!-- عناصر القائمة (List Elements) -->
+                    <div id="listpicker-items" class="py-3 overflow-y-auto no-scrollbar flex flex-col gap-2.5">
+                        <!-- يتم توليد العناصر برمجياً -->
+                    </div>
+
+                    <!-- زر رجوع للقائمة الرئيسة (يظهر فقط في القائمة الفرعية للحبوب) -->
+                    <button 
+                        id="sublist-back-btn" 
+                        onclick="openMainFoodsList()" 
+                        class="hidden mt-2 w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-xl text-sm transition cursor-pointer"
+                    >
+                        → العودة إلى قائمة الأطعمة الرئيسة
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- شريط التنقل السفلي للهاتف (Home Indicator Bar) -->
+        <div class="bg-white py-2.5 flex justify-center items-center border-t border-slate-100 z-20">
+            <button onclick="goHome()" class="w-32 h-1.5 bg-slate-800 hover:bg-emerald-600 rounded-full transition cursor-pointer" title="العودة للشاشة الرئيسة"></button>
+        </div>
+    </main>
+
+    <!-- تذييل الصفحة الخارجي -->
+    <footer class="mt-4 text-center text-xs text-slate-600">
+        <p>تطبيق تفاعلي يحاكي مشروع <strong>MIT App Inventor</strong> — كتاب التقنية الرقمية 3</p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- البرمجة التفاعلية (تحاكي منطق اللبنات Blocks في الدرس 3)  -->
+    <!-- ========================================================= -->
+    <script>
+        // 1. بيانات النصائح الصحية (VerticalArrangement Labels)
+        const healthTips = [
+            { icon: "🌅", text: "أهمية وجبة الإفطار: تمد الجسم بالطاقة والتركيز اللازمين لبداية اليوم." },
+            { icon: "💧", text: "شرب الماء بانتظام: احرص على شرب 8 أكواب من الماء يوميًا للحفاظ على رطوبة الجسم." },
+            { icon: "🥗", text: "التوازن والتنويع: اجعل وجباتك تحتوي على الخضراوات والفواكه والبروتينات والحبوب." },
+            { icon: "🚫", text: "تقليل السكريات والدهون: استبدل المشروبات الغازية والحلويات بالعصائر الطبيعية والفواكه." },
+            { icon: "🏃‍♂️", text: "النشاط البدني المستمر: مارس الرياضة لمدة 30 دقيقة يوميًا لتعزيز صحة القلب والعضلات." }
+        ];
+
+        // 2. قاعدة بيانات الأطعمة الرئيسة (المتغير العام: global Foods)
+        const foodsDatabase = {
+            "اللحوم والأسماك": {
+                screenName: "Fish_Meat",
+                emoji: "🐟",
+                category: "البروتينات",
+                image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x400/0284c7/ffffff?text=Fish+and+Meat",
+                description: "تُعد اللحوم والأسماك مصدرًا أساسيًا للبروتينات عالية الجودة والأحماض الدهنية المفيدة لبناء أنسجة الجسم.",
+                benefits: [
+                    "بناء وتقوية العضلات والأنسجة في الجسم.",
+                    "الأسماك غنية بأحماض أوميغا 3 المفيدة لصحة القلب والدماغ.",
+                    "تحتوي على الحديد وفيتامين B12 الضروريين للوقاية من فقر الدم."
+                ]
+            },
+            "الحبوب": {
+                isSubList: true, // يفتح قائمة فرعية كما هو مطلوب في الدرس الثالث
+                emoji: "🌾",
+                subItems: [
+                    {
+                        name: "الشوفان",
+                        screenName: "Cereals_Oats",
+                        emoji: "🥣",
+                        image: "https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=800&q=80",
+                        fallback: "https://placehold.co/600x400/d97706/ffffff?text=Oats",
+                        description: "الشوفان من الحبوب الكاملة الغنية بالألياف القابلة للذوبان، ويعد وجبة إفطار مثالية.",
+                        benefits: [
+                            "يساعد على خفض مستويات الكوليسترول الضار في الدم.",
+                            "يمنح شعورًا بالشبع لفترة طويلة ويساعد في تنظيم الوزن.",
+                            "يمد الجسم بطاقة مستدامة دون رفع السكر بشكل مفاجئ."
+                        ]
+                    },
+                    {
+                        name: "الأرز",
+                        screenName: "Cereals_Rice",
+                        emoji: "🍚",
+                        image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80",
+                        fallback: "https://placehold.co/600x400/d97706/ffffff?text=Rice",
+                        description: "يُعد الأرز مصدرًا رئيسًا للكربوهيدرات التي تزود الجسم بالطاقة اللازمة للأنشطة اليومية.",
+                        benefits: [
+                            "سهل الهضم وخالٍ من الغلوتين بشكل طبيعي.",
+                            "الأرز البني غني بالألياف والمعادن مثل المغنيسيوم.",
+                            "يوفر طاقة سريعة ومفيدة للجسم والدماغ."
+                        ]
+                    },
+                    {
+                        name: "الخبز",
+                        screenName: "Cereals_Bread",
+                        emoji: "🍞",
+                        image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
+                        fallback: "https://placehold.co/600x400/d97706/ffffff?text=Bread",
+                        description: "يُفضل اختيار خبز القمح الكامل للاستفادة من النخالة والفيتامينات الطبيعية الموجودة في حبة القمح.",
+                        benefits: [
+                            "يحسن عملية الهضم بفضل احتوائه على الألياف الغذائية.",
+                            "غني بفيتامينات المجموعة B المهمة لعمليات الأيض.",
+                            "يساعد في الحفاظ على استقرار مستوى السكر في الدم."
+                        ]
+                    }
+                ]
+            },
+            "الخضراوات": {
+                screenName: "Vegetables",
+                emoji: "🥦",
+                category: "الفيتامينات والمعادن",
+                image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x400/16a34a/ffffff?text=Vegetables",
+                description: "تتميز الخضراوات بقلة سعراتها الحرارية وغناها بالفيتامينات والمعادن ومضادات الأكسدة.",
+                benefits: [
+                    "تعزيز جهاز المناعة وحماية الجسم من الأمراض.",
+                    "تحسين صحة الجهاز الهضمي لاحتوائها على نسبة عالية من الألياف.",
+                    "الحفاظ على نضارة البشرة وصحة النظر."
+                ]
+            },
+            "الفواكه": {
+                screenName: "Fruits",
+                emoji: "🍓",
+                category: "السكريات الطبيعية والألياف",
+                image: "https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x400/e11d48/ffffff?text=Fruits",
+                description: "الفواكه غنية بالفيتامينات مثل فيتامين C والبوتاسيوم، وتوفر مصدرًا صحيًا للطاقة الطبيعية.",
+                benefits: [
+                    "تقوية مناعة الجسم ومكافحة الالتهابات.",
+                    "تنظيم ضغط الدم بفضل احتوائها على البوتاسيوم.",
+                    "بديل صحي ولذيذ للحلويات المصنعة."
+                ]
+            },
+            "منتجات الحليب": {
+                screenName: "Milk_Products",
+                emoji: "🥛",
+                category: "الكالسيوم والبروتين",
+                image: "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x400/0ea5e9/ffffff?text=Milk+Products",
+                description: "تشمل الحليب واللبن والزبادي والجبن، وهي المصدر الأول للكالسيوم وفيتامين D.",
+                benefits: [
+                    "بناء عظام وأسنان قوية والوقاية من هشاشة العظام.",
+                    "الزبادي واللبن يحتويان على البروبيوتيك المفيد لصحة الأمعاء.",
+                    "توفير بروتينات متكاملة لنمو الجسم."
+                ]
+            },
+            "المكسرات": {
+                screenName: "Nuts",
+                emoji: "🥜",
+                category: "الدهون الصحية",
+                image: "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x400/b45309/ffffff?text=Nuts",
+                description: "مثل اللوز والجوز والكاجو والفستق، وتعد وجبة خفيفة غنية بالدهون غير المشبعة المفيدة.",
+                benefits: [
+                    "دعم صحة القلب والأوعية الدموية.",
+                    "تعزيز وظائف الدماغ والذاكرة والتركيز.",
+                    "غنية بفيتامين E ومضادات الأكسدة."
+                ]
+            }
+        };
+
+        // متغير عام لتتبع الاختيار الحالي (global selection)
+        let globalSelection = "";
+
+        // تهيئة التطبيق عند التحميل
+        document.addEventListener("DOMContentLoaded", () => {
+            renderTips();
+            updateClock();
+            setInterval(updateClock, 30000);
+        });
+
+        // تحديث الساعة في شريط الحالة
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock-display').textContent = `${hours}:${minutes}`;
+        }
+
+        // تعبئة النصائح الصحية داخل الترتيب العمودي (Screen2)
+        function renderTips() {
+            const container = document.getElementById('tips-container');
+            container.innerHTML = healthTips.map(tip => `
+                <div class="bg-emerald-600 text-white p-4 rounded-2xl shadow-sm flex items-start gap-3 transition hover:bg-emerald-700">
+                    <span class="text-2xl shrink-0 bg-white/15 w-10 h-10 rounded-xl flex items-center justify-center">${tip.icon}</span>
+                    <p class="text-sm font-medium leading-relaxed">${tip.text}</p>
+                </div>
+            `).join('');
+        }
+
+        // التنقل بين الشاشات (يحاكي لبنة: open another screen screenName)
+        function openScreen(screenId, titleText, badgeText) {
+            // إخفاء جميع الشاشات
+            ['screen-home', 'screen-tips', 'screen-detail'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            // إظهار الشاشة المطلوبة
+            const targetScreen = document.getElementById(screenId);
+            targetScreen.classList.remove('hidden');
+            // إعادة تشغيل حركة الدخول
+            targetScreen.classList.remove('screen-enter');
+            void targetScreen.offsetWidth;
+            targetScreen.classList.add('screen-enter');
+
+            // تحديث العنوان وزر الرجوع
+            document.getElementById('screen-title').textContent = titleText;
+            document.getElementById('screen-badge').textContent = badgeText;
+
+            const backBtn = document.getElementById('back-btn');
+            if (screenId === 'screen-home') {
+                backBtn.classList.add('hidden');
+            } else {
+                backBtn.classList.remove('hidden');
+            }
+        }
+
+        // العودة للشاشة الرئيسة
+        function goHome() {
+            closeListPicker();
+            openScreen('screen-home', 'الصفحة الرئيسة', 'Screen1');
+        }
+
+        // ---------------------------------------------------------
+        // محاكاة حدث: when Foods.BeforePicking do (فتح القائمة الرئيسة)
+        // ---------------------------------------------------------
+        function openMainFoodsList() {
+            const modal = document.getElementById('listpicker-modal');
+            const itemsContainer = document.getElementById('listpicker-items');
+            const title = document.getElementById('listpicker-title');
+            const subtitle = document.getElementById('listpicker-subtitle');
+            const subBackBtn = document.getElementById('sublist-back-btn');
+
+            title.textContent = "أطعمة صحية";
+            subtitle.textContent = "اختر أحد التصنيفات الستة لعرض التفاصيل:";
+            subBackBtn.classList.add('hidden');
+
+            const mainCategories = Object.keys(foodsDatabase);
+            itemsContainer.innerHTML = mainCategories.map(itemName => {
+                const itemData = foodsDatabase[itemName];
+                const isSub = itemData.isSubList;
+                return `
+                    <button 
+                        onclick="handleAfterPicking('${itemName}')"
+                        class="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 border border-slate-200/80 hover:border-emerald-300 flex items-center justify-between transition active:scale-[0.98] cursor-pointer"
+                    >
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${itemData.emoji}</span>
+                            <span class="font-bold text-slate-800 text-base">${itemName}</span>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg ${isSub ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                            ${isSub ? 'قائمة فرعية ▾' : 'عرض التفاصيل'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            modal.classList.remove('hidden');
+        }
+
+        // ---------------------------------------------------------
+        // محاكاة حدث: when Foods.AfterPicking do (بعد اختيار عنصر)
+        // ---------------------------------------------------------
+        function handleAfterPicking(selection) {
+            globalSelection = selection;
+            const selectedData = foodsDatabase[globalSelection];
+
+            // إذا كان الاختيار = "الحبوب" -> افتح القائمة الفرعية (Sub-list)
+            if (selectedData && selectedData.isSubList) {
+                openCerealsSubList(selectedData.subItems);
+                return;
+            }
+
+            // فيما عدا ذلك -> افتح شاشة تفاصيل الصنف المختار
+            closeListPicker();
+            showFoodDetailScreen(
+                globalSelection,
+                selectedData.screenName,
+                selectedData.emoji,
+                selectedData.category,
+                selectedData.image,
+                selectedData.fallback,
+                selectedData.description,
+                selectedData.benefits
+            );
+        }
+
+        // فتح القائمة الفرعية لصنف "الحبوب" (الشوفان، الأرز، الخبز)
+        function openCerealsSubList(subItems) {
+            const itemsContainer = document.getElementById('listpicker-items');
+            const title = document.getElementById('listpicker-title');
+            const subtitle = document.getElementById('listpicker-subtitle');
+            const subBackBtn = document.getElementById('sublist-back-btn');
+
+            title.textContent = "🌾 أصناف الحبوب";
+            subtitle.textContent = "قائمة فرعية — اختر نوع الحبوب:";
+            subBackBtn.classList.remove('hidden');
+
+            itemsContainer.innerHTML = subItems.map((sub, index) => `
+                <button 
+                    onclick="selectCerealSubItem(${index})"
+                    class="w-full p-3.5 rounded-2xl bg-amber-50/60 hover:bg-amber-100/80 border border-amber-200 flex items-center justify-between transition active:scale-[0.98] cursor-pointer"
+                >
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${sub.emoji}</span>
+                        <span class="font-bold text-slate-800 text-base">${sub.name}</span>
+                    </div>
+                    <span class="text-xs font-semibold text-amber-800 bg-white px-2.5 py-1 rounded-lg shadow-2xs">
+                        عرض الفوائد ←
+                    </span>
+                </button>
+            `).join('');
+        }
+
+        // عرض تفاصيل العنصر المختار من القائمة الفرعية للحبوب
+        function selectCerealSubItem(index) {
+            const subItem = foodsDatabase["الحبوب"].subItems[index];
+            closeListPicker();
+            showFoodDetailScreen(
+                subItem.name,
+                subItem.screenName,
+                subItem.emoji,
+                "الحبوب الكاملة",
+                subItem.image,
+                subItem.fallback,
+                subItem.description,
+                subItem.benefits
+            );
+        }
+
+        // تعبئة وعرض شاشة تفاصيل الصنف الغذائي
+        function showFoodDetailScreen(title, screenBadge, emoji, category, imgUrl, fallbackUrl, desc, benefits) {
+            const imgEl = document.getElementById('detail-image');
+            imgEl.onerror = function() { this.src = fallbackUrl; };
+            imgEl.src = imgUrl;
+
+            document.getElementById('detail-category-tag').textContent = category;
+            document.getElementById('detail-emoji').textContent = emoji;
+            document.getElementById('detail-title').textContent = title;
+            document.getElementById('detail-description').textContent = desc;
+
+            const benefitsList = document.getElementById('detail-benefits');
+            benefitsList.innerHTML = benefits.map(b => `
+                <li class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                    <span class="text-emerald-600 font-bold mt-0.5">•</span>
+                    <span>${b}</span>
+                </li>
+            `).join('');
+
+            openScreen('screen-detail', title, screenBadge);
+        }
+
+        // إغلاق نافذة القائمة
+        function closeListPicker() {
+            document.getElementById('listpicker-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
